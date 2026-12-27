@@ -1,0 +1,61 @@
+name: OpenSpec and Duvet skill
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate the skill with Codex Skill Creator
+        env:
+          CODEX_REV: 93f105d29b31e524facc32706993e76cad370b2f
+        run: |
+          python -m pip install PyYAML==6.0.5
+          curl --fail --silent --show-error --retry 3 \
+            "https://raw.githubusercontent.com/openai/codex/$CODEX_REV/codex-rs/skills/src/assets/samples/skill-creator/scripts/quick_validate.py" \
+            -o "$RUNNER_TEMP/quick_validate.py"
+          python "$RUNNER_TEMP/quick_validate.py" skills/openspec-duvet
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Validate the example and run its tests
+        run: |
+          cp -R skills/openspec-duvet/assets/example "$RUNNER_TEMP/example"
+          cd "$RUNNER_TEMP/example"
+          npx --yes @fission-ai/openspec@2.4.2 validate --all --strict
+          node --test pages.test.mjs
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: duvet
+        with:
+          path: ~/.local/duvet/bin/duvet
+          key: duvet-0.4.2-${{ runner.os }}-${{ runner.arch }}
+      - name: Install Duvet
+        if: steps.duvet.outputs.cache-hit != 'true'
+        run: cargo install --locked --version '=0.4.2' --root "$HOME/.local/duvet" duvet
+      - name: Check strict citation coverage
+        working-directory: ${{ runner.temp }}/example
+        run: |
+          "$HOME/.local/duvet/bin/duvet" report --ci --require-citations --require-tests
+          test -s .duvet/reports/report.html
+      - name: Verify that removing the test citation fails coverage
+        working-directory: ${{ runner.temp }}/example
+        run: |
+          sed -i '/^\/\/[=#]/d' pages.test.mjs
+          if "$HOME/.local/duvet/bin/duvet" report --ci --require-citations --require-tests > missing.log 2>&1; then
+            echo "Duvet accepted a missing test citation"
+            exit 1
+          fi
+          cat missing.log
+          grep -Fq 'Citation missing test' missing.log

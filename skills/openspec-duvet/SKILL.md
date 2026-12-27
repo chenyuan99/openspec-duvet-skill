@@ -5,11 +5,17 @@ description: Connect Fission-AI OpenSpec requirements to implementation and test
 
 # OpenSpec and Duvet
 
-Work from the project's root. For an audit, report findings without editing files. For adoption, start with one observable behavior and follow it from the spec to a concrete assertion.
+For an audit, report findings without editing project files. For adoption, start with one observable behavior and follow it from the spec to a concrete assertion.
+
+## Check the project first
+
+- Confirm the intended branch and project root before setup. Read project instructions, OpenSpec schema and configuration, `.duvet/config.toml` and CI. If files are absent, check the revision before initializing anything. For requested OpenSpec setup, `openspec init --tools none` scaffolds a project without adding agent integrations.
+- Identify the actual runners, versions, tracked specs, source patterns and advisory or blocking policy. For Cargo installs, check the matching install root with `cargo install --list` (Duvet 0.4.2 lacks `--version`). Check whether CI triggers cover changes to the configuration, specs and every implementation and test root. If a tool is unavailable locally, mark it skipped and cite any matching CI evidence with its commit.
+- Locate generated requirements, reports and any expected snapshot. Use a scratch copy for audits or experiments. Keep disposable output out of commits and preserve reviewed baselines.
 
 ## Choose the requirement
 
-1. Read the project instructions, OpenSpec schema, `.duvet/config.toml` and existing checks. Respect the project's choice of accepted specs or active changes, source patterns and advisory or blocking checks. If OpenSpec is absent and setup is requested, `openspec init --tools none` scaffolds a project without adding agent integrations.
+1. Compare the intended scope with `[[specification]]` sources. For a project tracking all active deltas, check `openspec/changes/*/specs/*/spec.md` excluding archives. Flag unregistered paths, accounting for documented exceptions and synchronized targets. For an accepted-only pilot, check just the selected capabilities. Both CLIs can pass with an unregistered spec.
 2. Use `openspec list --specs --json` and `openspec list --json` to find the accepted capability and any work in progress. Cite `openspec/specs/<capability>/spec.md` for established behavior. For a regression, test and restore the existing contract.
 3. For a behavior change, reuse the matching proposal or start one with `openspec new change <id>`. Follow `openspec status --change <id>` and `openspec instructions <artifact> --change <id> --json`. In the default workflow, put deltas in `openspec/changes/<id>/specs/<capability>/spec.md`. Use `## ADDED Requirements` for new behavior. Under `## MODIFIED Requirements`, retain the matching heading and include the entire updated requirement with all surviving scenarios.
 4. Give each `### Requirement: ...` a unique, stable title and a precise sentence with uppercase MUST or SHALL. Under `#### Scenario: ...`, write concrete **WHEN** inputs and **THEN** outcomes. Include relevant boundaries and errors. Map each scenario to an assertion or identify the gap.
@@ -31,9 +37,11 @@ If a project tracks proposals, cite the active delta until it is synchronized. A
 
 ## Verify independently
 
-- Run `openspec validate <id> --strict` for each affected change or spec. Use `--type change` or `--type spec` for ambiguous names.
+- Run `openspec validate <id> --strict` for each affected change or spec. Use `--type change` or `--type spec` for ambiguous names, or `openspec validate --all --strict` for project-wide validation.
 - Run the project's behavioral tests. Inspect whether each scenario's outcome is actually asserted.
-- For strict coverage run `duvet report --ci --require-citations --require-tests`. For an advisory pilot run `duvet report --ci=false` and inspect the generated report. Confirm the intended requirements were extracted and both source roles appear. A green report can miss a spec omitted from configuration.
+- For **strict coverage** with snapshot output disabled, run `duvet report --ci --require-citations --require-tests`. Confirm the intended requirements were extracted and both implementation and test citations appear.
+- With **snapshot output** enabled, [Duvet 0.4.2](https://github.com/awslabs/duvet/blob/v0.4.2/duvet/src/report.rs#L204-L207) compares the expected snapshot in CI and skips the ordinary coverage check even with both flags. A matching baseline can lack test citations. Never regenerate the expected snapshot automatically. If both checks are required, retain the comparison and run a separate strict check with snapshot output disabled in an otherwise identical scratch configuration.
+- For **advisory coverage**, run `duvet report --ci=false` only where report outputs are disposable. It writes any configured snapshot. Surface report errors and list missing roles even on success. Check individual links in HTML and source because multiple citations can share one role.
 - For missing links check source patterns, comment syntax, test classification and the target. For stale quotes compare the changed behavior against the old assertion. Fix the mismatch at its source. Avoid adding exceptions just to clear a failure.
 - Report spec validation, test execution and citation coverage separately, with file locations, missing scenarios and skipped checks. Duvet matches annotations. It does not execute tests or prove that an assertion exercises the cited code.
 
