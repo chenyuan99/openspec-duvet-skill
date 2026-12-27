@@ -2,6 +2,8 @@
 
 Trace an [OpenSpec](https://github.com/Fission-AI/OpenSpec) requirement to the code that implements it and the test that checks it. The [openspec-duvet skill](skills/openspec-duvet/SKILL.md) helps agents adopt [AWS Duvet](https://github.com/awslabs/duvet), review coverage and repair citations when specs change.
 
+[How I migrated from Kiro steering to OpenSpec and Duvet](docs/blog/from-kiro-steering-to-openspec-and-duvet.md) follows a dark mode requirement from spec to test and shows how a passing test can disappear from a coverage report.
+
 ## Install
 
 From the project root with Node.js, npm and Git available, run
