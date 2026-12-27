@@ -9,20 +9,23 @@ For an audit, report findings without editing project files. For adoption, start
 
 ## Check the project first
 
-- Confirm the intended branch and project root before setup. Read project instructions, OpenSpec schema and configuration, `.duvet/config.toml` and CI. If files are absent, check the revision before initializing anything. For requested OpenSpec setup, `openspec init --tools none` scaffolds a project without adding agent integrations.
+- Confirm the intended branch and project root before setup. Read project instructions, OpenSpec schema and configuration, and CI. Check whether `.duvet/config.toml` is tracked or generated. A clean checkout may lack it until the project's generator runs. For requested OpenSpec setup, `openspec init --tools none` scaffolds a project without adding agent integrations.
 - Identify the actual runners, versions, tracked specs, source patterns and advisory or blocking policy. For Cargo installs, check the matching install root with `cargo install --list` (Duvet 0.4.2 lacks `--version`). Check whether CI triggers cover changes to the configuration, specs and every implementation and test root. If a tool is unavailable locally, mark it skipped and cite any matching CI evidence with its commit.
 - Locate generated requirements, reports and any expected snapshot. Use a scratch copy for audits or experiments. Keep disposable output out of commits and preserve reviewed baselines.
 
 ## Choose the requirement
 
-1. Compare the intended scope with `[[specification]]` sources. For a project tracking all active deltas, check `openspec/changes/*/specs/*/spec.md` excluding archives. Flag unregistered paths, accounting for documented exceptions and synchronized targets. For an accepted-only pilot, check just the selected capabilities. Both CLIs can pass with an unregistered spec.
+1. If needed, generate the config in a scratch copy first. Compare the intended scope with `[[specification]]` sources. For a project tracking all active deltas, check `openspec/changes/*/specs/*/spec.md` excluding archives. Flag unregistered paths, accounting for documented exceptions and synchronized targets. For an accepted-only pilot, check just the selected capabilities. Both CLIs can pass with an unregistered spec.
 2. Use `openspec list --specs --json` and `openspec list --json` to find the accepted capability and any work in progress. Cite `openspec/specs/<capability>/spec.md` for established behavior. For a regression, test and restore the existing contract.
 3. For a behavior change, reuse the matching proposal or start one with `openspec new change <id>`. Follow `openspec status --change <id>` and `openspec instructions <artifact> --change <id> --json`. In the default workflow, put deltas in `openspec/changes/<id>/specs/<capability>/spec.md`. Use `## ADDED Requirements` for new behavior. Under `## MODIFIED Requirements`, retain the matching heading and include the entire updated requirement with all surviving scenarios.
 4. Give each `### Requirement: ...` a unique, stable title and a precise sentence with uppercase MUST or SHALL. Under `#### Scenario: ...`, write concrete **WHEN** inputs and **THEN** outcomes. Include relevant boundaries and errors. Map each scenario to an assertion or identify the gap.
 
 ## Connect code and tests
 
-Use the bundled [configuration](assets/example/.duvet/config.toml) and [spec](assets/example/openspec/specs/pagination/spec.md) as a minimal pattern. Merge entries into existing configuration. Register each tracked Markdown file with `[[specification]]`, `source` and `format = "markdown"`. Add separate `[[source]]` patterns for the [implementation](assets/example/pages.mjs) and [tests](assets/example/pages.test.mjs). Set `type = "test"` on test patterns. For mixed files use `//= type=test` between the target and quote on test annotations.
+- **Generated config.** Reuse automatic discovery and shared source patterns. Put exceptions in the project's tracked inputs and leave generated output unedited. See [OfferPlus generation and parallel changes](references/adoption.md#generated-config-in-offerplus).
+- **Handwritten config.** Follow the bundled [configuration](assets/example/.duvet/config.toml) and [spec](assets/example/openspec/specs/pagination/spec.md). Register each tracked Markdown file with `[[specification]]`, `source` and `format = "markdown"`. Add separate `[[source]]` patterns for the [implementation](assets/example/pages.mjs) and [tests](assets/example/pages.test.mjs). Set `type = "test"` on test patterns.
+
+For mixed files use `//= type=test` between the target and quote on test annotations.
 
 Place this pair beside both the responsible code and the assertion, substituting the actual path, Duvet section ID and exact normative sentence.
 
@@ -37,6 +40,7 @@ If a project tracks proposals, cite the active delta until it is synchronized. A
 
 ## Verify independently
 
+- If configuration is generated, rebuild it before reporting, including after merging branches or archiving. Stop on generation errors. Check that each intended spec and source appears with the correct role, especially when test and implementation globs overlap.
 - Run `openspec validate <id> --strict` for each affected change or spec. Use `--type change` or `--type spec` for ambiguous names, or `openspec validate --all --strict` for project-wide validation.
 - Run the project's behavioral tests. Inspect whether each scenario's outcome is actually asserted.
 - For **strict coverage** with snapshot output disabled, run `duvet report --ci --require-citations --require-tests`. Confirm the intended requirements were extracted and both implementation and test citations appear.

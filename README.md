@@ -48,5 +48,5 @@ Try each check in a fresh temporary copy.
 
 | Project | Trace to review |
 | --- | --- |
-| [OfferPlus](skills/openspec-duvet/references/adoption.md#offerplus) | Follow a proposed theme preference through browser storage and a remount test, with strict citation checks. |
+| [OfferPlus](skills/openspec-duvet/references/adoption.md#offerplus) | Trace a theme preference to a remount test and see how [generated config](skills/openspec-duvet/references/adoption.md#generated-config-in-offerplus) avoids shared edits across features. |
 | [TaxFront](skills/openspec-duvet/references/adoption.md#taxfront) | Follow an accepted saved-profile requirement through a component and a simulated account switch, with advisory reporting. |
