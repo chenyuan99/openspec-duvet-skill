@@ -44,6 +44,11 @@ jobs:
       - name: Install Duvet
         if: steps.duvet.outputs.cache-hit != 'true'
         run: cargo install --locked --version '=0.4.2' --root "$HOME/.local/duvet" duvet
+      - name: Check requirement bodies and fresh extraction
+        run: |
+          export PATH="$HOME/.local/duvet/bin:$PATH"
+          python -IB tests/test_requirements.py -v
+          python -I skills/openspec-duvet/scripts/check_requirements.py --root "$RUNNER_TEMP/example"
       - name: Check strict citation coverage
         working-directory: ${{ runner.temp }}/example
         run: |
