@@ -1,0 +1,12 @@
+'$schema' = "https://awslabs.github.io/duvet/config/v0.4.0.json"
+
+[[specification]]
+source = "openspec/specs/pagination/spec.md"
+format = "markdown"
+
+[[source]]
+pattern = "pages.mjs"
+
+[[source]]
+pattern = "pages.test.mjs"
+type = "test"
