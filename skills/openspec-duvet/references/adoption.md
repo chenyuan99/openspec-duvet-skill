@@ -20,6 +20,19 @@ In a scratch copy, removing the remount test citation alone fails with `Citation
 
 > Use openspec-duvet to audit add-dark-mode. With synthetic browser storage, distinguish what the remount test proves from what requires a page reload. List the targets to update when the change is archived.
 
+### Generated config in OfferPlus
+
+On branches with the [OfferPlus generator](https://github.com/chenyuan99/offerplus/blob/ec82da99a6d823f7b4c674caf2731341082eef71/scripts/traceability/check.py), use Python 3.11+ from the repository root. The earlier revision above uses handwritten config.
+
+```sh
+python3 -I scripts/traceability/check.py --generate &&
+  duvet report --ci --require-citations --require-tests
+```
+
+The generator discovers active deltas by path, so parallel changes to the same capability can each register their own spec without editing a common file. Check [shared patterns](https://github.com/chenyuan99/offerplus/blob/ec82da99a6d823f7b4c674caf2731341082eef71/.duvet/base.toml) first. Only add exceptional paths in `.duvet/features/<feature>.toml`, as in [the artwork example](https://github.com/chenyuan99/offerplus/blob/ec82da99a6d823f7b4c674caf2731341082eef71/.duvet/features/owlffer-artwork.toml). The project combines `sources` and `tests` lists, giving tests precedence. Keep the generated `.duvet/config.toml` out of commits.
+
+When archiving, add `accepted = ["openspec/specs/<capability>/spec.md"]` to the feature file and retarget both citation roles. Rebuild from a clean copy to avoid stale extracted requirements. When migrating a branch that edited the old config, preserve any unique paths from both sides in the tracked inputs and compare the resulting links and roles with the original reports.
+
 ## TaxFront
 
 [TaxFront at 2dd224d](https://github.com/chenyuan99/TaxFront/tree/2dd224deb5e14de50d2e618a62633092e20795cb) tracks the [accepted filing spec](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/openspec/specs/tax-filing/spec.md#L9-L21). Follow the saved profile from [ProfileResources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/FederalFormResources.tsx#L19-L53) to the [mocked account-switch test](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/TaxForms.test.tsx#L51-L78). The component reads a saved year and status. The test changes simulated accounts and checks that previously displayed links disappear.
@@ -40,4 +53,4 @@ Check `duvet-report/snapshot.txt` for both roles and follow each link in `duvet-
 
 ## Check workflow triggers
 
-At these revisions, an extension-only PR could miss both projects' traceability checks. Compare the [OfferPlus extension sources](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.duvet/config.toml#L383-L402) with its [path filters](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.github/workflows/resume-analysis.yml#L3-L24), and [TaxFront's extension sources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.duvet/config.toml#L19-L23) with its [PR filters](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.github/workflows/duvet.yml#L9-L16). For a changed file, verify the check actually ran on that revision before citing CI as evidence.
+At OfferPlus `5386db9` and TaxFront `2dd224d`, an extension-only PR could miss both projects' traceability checks. Compare the [OfferPlus extension sources](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.duvet/config.toml#L383-L402) with its [path filters](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.github/workflows/resume-analysis.yml#L3-L24), and [TaxFront's extension sources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.duvet/config.toml#L19-L23) with its [PR filters](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.github/workflows/duvet.yml#L9-L16). For a changed file, verify the check actually ran on that revision before citing CI as evidence.
