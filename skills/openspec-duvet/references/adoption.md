@@ -1,12 +1,12 @@
 # Adoption examples
 
-These public snapshots show existing OpenSpec and Duvet workflows. Neither snapshot includes this skill. The prompts below are proposed uses after a project-local installation. Check the current branch instructions before applying them. Run commands from the respective project root with frontend dependencies installed.
+These examples use pinned public revisions. Check the current branch instructions before applying them. Run commands from the respective project root with frontend dependencies installed and the project CLIs available. Here `duvet` means Duvet 0.4.2.
 
 ## OfferPlus
 
-[OfferPlus on develop](https://github.com/chenyuan99/offerplus/tree/develop) tracks an active change. Follow the [theme preference requirement](https://github.com/chenyuan99/offerplus/blob/d2dda017ebc809a1ab65973bac84be254247847c/openspec/changes/add-dark-mode/specs/theme-preferences/spec.md#L3-L18) through [useThemePreference](https://github.com/chenyuan99/offerplus/blob/d2dda017ebc809a1ab65973bac84be254247847c/frontend/src/hooks/useThemePreference.ts#L34-L71) to the [remount test](https://github.com/chenyuan99/offerplus/blob/d2dda017ebc809a1ab65973bac84be254247847c/frontend/src/test/ThemeSelector.test.tsx#L48-L66). The hook writes the selection to browser storage. The test chooses Dark, remounts the selector and checks the selected option.
+[OfferPlus at 5386db9](https://github.com/chenyuan99/offerplus/tree/5386db9a521951a5214ee41149aff5db31f7b8ff) tracks active changes. Follow the [theme preference requirement](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/openspec/changes/add-dark-mode/specs/theme-preferences/spec.md#L3-L18) through [useThemePreference](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/frontend/src/hooks/useThemePreference.ts#L34-L71) to the [remount test](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/frontend/src/test/ThemeSelector.test.tsx#L48-L66). The test checks storage before unmounting and the selected option after remounting. A full page reload remains a separate behavior to verify.
 
-The [Duvet configuration](https://github.com/chenyuan99/offerplus/blob/d2dda017ebc809a1ab65973bac84be254247847c/.duvet/config.toml#L199-L217) classifies the test file separately. Follow the [strict check](https://github.com/chenyuan99/offerplus/blob/d2dda017ebc809a1ab65973bac84be254247847c/AGENTS.md#L29-L36).
+The [Duvet configuration](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.duvet/config.toml#L199-L217) classifies the test file separately and leaves snapshot output disabled. The [CI job](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.github/workflows/resume-analysis.yml#L54-L59) installs Duvet with Cargo and runs the [strict check](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/AGENTS.md#L29-L38).
 
 ```sh
 openspec validate add-dark-mode --strict
@@ -14,15 +14,17 @@ openspec validate add-dark-mode --strict
 duvet report --ci --require-citations --require-tests
 ```
 
+In a scratch copy, removing the remount test citation alone fails with `Citation missing test`. After synchronization, retarget the configuration and both roles to the accepted spec, verify the section and quote again, and rerun the checks against the accepted capability.
+
 **Try this prompt**
 
 > Use openspec-duvet to audit add-dark-mode. With synthetic browser storage, distinguish what the remount test proves from what requires a page reload. List the targets to update when the change is archived.
 
 ## TaxFront
 
-[TaxFront on main](https://github.com/chenyuan99/TaxFront/tree/main) tracks the [accepted filing spec](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/openspec/specs/tax-filing/spec.md#L9-L21). Follow the saved profile from [ProfileResources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/FederalFormResources.tsx#L19-L53) to the [mocked account-switch test](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/TaxForms.test.tsx#L51-L78). The component reads a saved year and status. The test changes simulated accounts and checks that previously displayed links disappear.
+[TaxFront at 2dd224d](https://github.com/chenyuan99/TaxFront/tree/2dd224deb5e14de50d2e618a62633092e20795cb) tracks the [accepted filing spec](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/openspec/specs/tax-filing/spec.md#L9-L21). Follow the saved profile from [ProfileResources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/FederalFormResources.tsx#L19-L53) to the [mocked account-switch test](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/frontend/src/components/TaxForms.test.tsx#L51-L78). The component reads a saved year and status. The test changes simulated accounts and checks that previously displayed links disappear.
 
-The [configuration](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.duvet/config.toml) scans broad source patterns. The test uses inline `//= type=test`. The [pilot workflow](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.github/workflows/duvet.yml#L35-L44) generates an advisory report. Review `duvet-report/index.html` and `duvet-report/snapshot.txt` for implementation and test links.
+The [pilot](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/AGENTS.md#L24-L30) covers only the accepted filing spec. Revisit citations after synchronizing proposals into that spec. The [configuration](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.duvet/config.toml) scans broad source patterns, so the test uses inline `//= type=test`. The [workflow](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.github/workflows/duvet.yml#L27-L44) invokes `"$HOME/.local/duvet/bin/duvet"` explicitly and publishes the advisory `openspec-traceability` artifact.
 
 ```sh
 openspec validate tax-filing --strict
@@ -30,6 +32,12 @@ openspec validate tax-filing --strict
 mkdir -p duvet-report && duvet report --ci=false
 ```
 
+Check `duvet-report/snapshot.txt` for both roles and follow each link in `duvet-report/index.html` to its source. In a scratch copy, removing the saved-profile test citation drops the test role but still returns success. Removing one of several test citations for a requirement can leave the snapshot unchanged. A stale quote can fail report generation even in advisory mode.
+
 **Try this prompt**
 
 > Use openspec-duvet to review the saved-profile scenarios against the mounted test. Use two synthetic profiles with different years. Report missing assertions separately from missing annotations and keep the pilot advisory.
+
+## Check workflow triggers
+
+At these revisions, an extension-only PR could miss both projects' traceability checks. Compare the [OfferPlus extension sources](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.duvet/config.toml#L383-L402) with its [path filters](https://github.com/chenyuan99/offerplus/blob/5386db9a521951a5214ee41149aff5db31f7b8ff/.github/workflows/resume-analysis.yml#L3-L24), and [TaxFront's extension sources](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.duvet/config.toml#L19-L23) with its [PR filters](https://github.com/chenyuan99/TaxFront/blob/2dd224deb5e14de50d2e618a62633092e20795cb/.github/workflows/duvet.yml#L9-L16). For a changed file, verify the check actually ran on that revision before citing CI as evidence.

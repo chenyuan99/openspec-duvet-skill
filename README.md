@@ -31,9 +31,13 @@ node --test pages.test.mjs
 duvet report --ci --require-citations --require-tests
 ```
 
-Expect one valid spec, two passing tests and a Duvet report at `.duvet/reports/report.html`. Inspect the page count requirement for both links.
+Expect one valid spec, two passing tests and a Duvet report at `.duvet/reports/report.html`. Inspect the page count requirement for both links. This example leaves snapshot output disabled. When a project enables it, Duvet 0.4.2 compares snapshots in CI even with both strict flags. A match can hide a missing test citation. See [how to verify coverage separately](skills/openspec-duvet/SKILL.md#verify-independently).
 
-In the temporary copy, remove only the `//=` and `//#` lines in `pages.test.mjs`. Rerun the tests and report. The tests still pass, while Duvet exits with **Citation missing test**. Conversely, changing `Math.ceil` to `Math.floor` with citations intact breaks the partial-page test while traceability still passes.
+Try each check in a fresh temporary copy.
+
+- Remove only the `//=` and `//#` lines in `pages.test.mjs`. The tests still pass, while the strict report fails with **Citation missing test**. An advisory `duvet report --ci=false` succeeds, so inspect the missing role in the report.
+- Replace the entire quote after `//#` in `pages.test.mjs` with unrelated text. Even the advisory report fails to match the quote.
+- Change `Math.ceil` to `Math.floor` with citations intact. The partial-page test fails while strict traceability still passes.
 
 ## Example prompts
 
