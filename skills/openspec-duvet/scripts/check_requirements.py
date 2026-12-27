@@ -238,7 +238,8 @@ def audit(name, req, sections, inventory):
             contained = [
                 m for m in expected if match.start() <= m.start() and m.end() <= match.end()
             ]
-            if not contained:
+            # A repeated phrase can also be a suffix of an earlier, longer quote.
+            if not contained or not covered.isdisjoint(contained):
                 continue
             level = min((LEVEL[m[0]] for m in contained), key=("MUST", "SHOULD", "MAY").index)
             if spec["level"] == level:

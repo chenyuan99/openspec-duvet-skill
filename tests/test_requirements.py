@@ -181,6 +181,24 @@ Z may move.
             self.run_check("--duvet", sys.executable, "--advisory", code=2).stderr,
         )
 
+    def test_repeated_quote_positions(self):
+        title = "Requirement: Repeat"
+        text = f"## Requirements\n### {title}\n\nSome Clients MUST wait.\n\nClients MUST wait."
+        # The short quote first occurs as the suffix of the longer quote.
+        self.write(SPEC, text)
+        self.assertEqual(len(self.run_check("--print-inventory").stdout.splitlines()), 2)
+
+        text = text.replace("Some Clients", "Clients")
+        req = checker.requirements(SPEC, text)[title]
+        sections = checker.extract(shutil.which("duvet"), SPEC, text)
+        quotes = sections[title][0]["spec"]
+        # Duvet 0.4.2 deduplicates exact repeats. One quote cannot cover two positions.
+        self.assertEqual(len(quotes), 1)
+        with patch.object(checker, "log"):
+            self.assertTrue(checker.audit(SPEC, req, sections, set()))
+            quotes.append(quotes[0].copy())
+            self.assertFalse(checker.audit(SPEC, req, sections, set()))
+
     def test_real_extractor_skips_one_keyword(self):
         # Duvet 0.4.2 filters keywords immediately followed by a double quote.
         self.write(SPEC, '## Requirements\n### Requirement: Partial\nA MUST wait. B SHALL" stop.')
